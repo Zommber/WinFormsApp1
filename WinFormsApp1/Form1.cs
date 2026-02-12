@@ -5,7 +5,7 @@ namespace WinFormsApp1
 {
     public partial class Form1 : Form
     {
-        // Objeto de la clase Estudiante
+        // Objeto para almacenar los datos del estudiante
         private Estudiante estudiante;
 
         public Form1()
@@ -13,195 +13,127 @@ namespace WinFormsApp1
             InitializeComponent();
         }
 
+        // Evento del botón Guardar
         private void btnGuardar_Click(object sender, EventArgs e)
         {
-            try
+            // Leer datos del formulario
+            string nombre = txtNombre.Text.Trim();
+            string matricula = txtMatricula.Text.Trim();
+            string textoNota = txtCalificacion.Text.Trim();
+
+            // Validaciones simples
+            if (string.IsNullOrWhiteSpace(nombre))
             {
-                // Obtener datos del formulario
-                string nombre = txtNombre.Text;
-                string matricula = txtMatricula.Text;
-                double calificacion = Convert.ToDouble(txtCalificacion.Text);
-
-                // Validaciones
-                if (string.IsNullOrWhiteSpace(nombre))
-                {
-                    MessageBox.Show("Ingrese un nombre");
-                    return;
-                }
-
-                if (string.IsNullOrWhiteSpace(matricula))
-                {
-                    MessageBox.Show("Ingrese una matricula");
-                    return;
-                }
-
-                if (calificacion < 0 || calificacion > 100)
-                {
-                    MessageBox.Show("La calificacion debe estar entre 0 y 100");
-                    return;
-                }
-
-                // Crear objeto estudiante
-                estudiante = new Estudiante(nombre, matricula, calificacion);
-
-                // Crear calculadora
-                CalculadoraCalificacion calculadora = new CalculadoraCalificacion();
-
-                // Obtener estado
-                string estado = calculadora.ObtenerEstado(estudiante);
-
-                // Mostrar resultados
-                lblNombreResultado.Text = "Nombre: " + estudiante.GetNombre();
-                lblMatriculaResultado.Text = "Matricula: " + estudiante.GetMatricula();
-                lblCalificacionResultado.Text = "Calificacion: " + estudiante.GetCalificacion().ToString("F2");
-                lblEstado.Text = "Estado: " + estado;
-
-                // Cambiar color según estado
-                if (estado == "APROBADO")
-                {
-                    lblEstado.ForeColor = System.Drawing.Color.Green;
-                }
-                else
-                {
-                    lblEstado.ForeColor = System.Drawing.Color.Red;
-                }
-
-                MessageBox.Show("Estudiante guardado correctamente");
+                MessageBox.Show("Ingrese un nombre");
+                return;
             }
-            catch (FormatException)
+
+            if (string.IsNullOrWhiteSpace(matricula))
             {
-                MessageBox.Show("La calificacion debe ser un numero");
+                MessageBox.Show("Ingrese una matrícula");
+                return;
             }
-            catch (Exception ex)
+
+            // Intentar convertir la nota sin lanzar excepción (más claro para principiantes)
+            if (!double.TryParse(textoNota, out double calificacion))
             {
-                MessageBox.Show("Error: " + ex.Message);
+                MessageBox.Show("La calificación debe ser un número (usar punto o coma según tu configuración).");
+                return;
             }
+
+            if (calificacion < 0 || calificacion > 100)
+            {
+                MessageBox.Show("La calificación debe estar entre 0 y 100");
+                return;
+            }
+
+            // Crear el estudiante usando propiedades sencillas
+            estudiante = new Estudiante(nombre, matricula, calificacion);
+
+            // Usar la calculadora para obtener el estado
+            CalculadoraCalificacion calculadora = new CalculadoraCalificacion();
+            string estado = calculadora.ObtenerEstado(estudiante);
+
+            // Mostrar resultados en las etiquetas (usar propiedades del objeto)
+            lblNombreResultado.Text = "Nombre: " + estudiante.Nombre;
+            lblMatriculaResultado.Text = "Matricula: " + estudiante.Matricula;
+            lblCalificacionResultado.Text = "Calificacion: " + estudiante.Calificacion.ToString("F2");
+            lblEstado.Text = "Estado: " + estado;
+
+            // Cambiar color según resultado
+            lblEstado.ForeColor = estado == "APROBADO"
+                ? System.Drawing.Color.Green
+                : System.Drawing.Color.Red;
+
+            MessageBox.Show("Estudiante guardado correctamente");
         }
 
+        // Evento del botón Limpiar: dejar el formulario listo para otro registro
         private void btnLimpiar_Click(object sender, EventArgs e)
         {
             txtNombre.Clear();
             txtMatricula.Clear();
             txtCalificacion.Clear();
+
             lblNombreResultado.Text = "Nombre: ";
             lblMatriculaResultado.Text = "Matricula: ";
             lblCalificacionResultado.Text = "Calificacion: ";
             lblEstado.Text = "Estado: ";
             lblEstado.ForeColor = System.Drawing.Color.Black;
+
             txtNombre.Focus();
         }
 
+        // Mantengo el evento vacío si el diseñador lo creó; puedes borrarlo si no se usa.
         private void txtNombre_TextChanged(object sender, EventArgs e)
         {
-
         }
     }
 
-    // Clase que representa un estudiante
+    // Clase Estudiante simplificada: propiedades públicas (fáciles de usar en prácticas)
     public class Estudiante
     {
-        // Atributos privados (encapsulamiento)
-        private string nombre;
-        private string matricula;
-        private double calificacion;
+        // Propiedades automáticas (más cortas y claras para aprender)
+        public string Nombre { get; set; }
+        public string Matricula { get; set; }
+        public double Calificacion { get; set; }
 
-        // Constructor
         public Estudiante(string nombre, string matricula, double calificacion)
         {
-            this.nombre = nombre;
-            this.matricula = matricula;
-            this.calificacion = calificacion;
-        }
-
-        // Métodos getter
-        public string GetNombre()
-        {
-            return nombre;
-        }
-
-        public string GetMatricula()
-        {
-            return matricula;
-        }
-
-        public double GetCalificacion()
-        {
-            return calificacion;
-        }
-
-        // Métodos setter
-        public void SetNombre(string nuevoNombre)
-        {
-            nombre = nuevoNombre;
-        }
-
-        public void SetCalificacion(double nuevaCalificacion)
-        {
-            if (nuevaCalificacion >= 0 && nuevaCalificacion <= 100)
-            {
-                calificacion = nuevaCalificacion;
-            }
+            Nombre = nombre;
+            Matricula = matricula;
+            Calificacion = calificacion;
         }
     }
 
-    // Clase que calcula y determina el estado del estudiante
+    // Calculadora de calificaciones con lógica clara y comentarios
     public class CalculadoraCalificacion
     {
-        private double calificacionMinima = 70;
+        // Calificación mínima para aprobar (propiedad pública para que el estudiante la entienda)
+        public double CalificacionMinima { get; set; } = 70;
 
-        // Método para verificar si aprobó
+        // Devuelve true si el estudiante aprobó
         public bool Aprobo(Estudiante estudiante)
         {
-            return estudiante.GetCalificacion() >= calificacionMinima;
+            return estudiante.Calificacion >= CalificacionMinima;
         }
 
-        // Método para obtener el estado
+        // Devuelve el estado como texto
         public string ObtenerEstado(Estudiante estudiante)
         {
-            if (Aprobo(estudiante))
-            {
-                return "APROBADO";
-            }
-            else
-            {
-                return "REPROBADO";
-            }
+            return Aprobo(estudiante) ? "APROBADO" : "REPROBADO";
         }
 
-        // Método para obtener letra de calificación
+        // Obtiene la letra de la calificación (A, B, C, D, F)
         public string ObtenerLetra(Estudiante estudiante)
         {
-            double calif = estudiante.GetCalificacion();
+            double calif = estudiante.Calificacion;
 
-            if (calif >= 90)
-            {
-                return "A";
-            }
-            else if (calif >= 80)
-            {
-                return "B";
-            }
-            else if (calif >= 70)
-            {
-                return "C";
-            }
-            else if (calif >= 60)
-            {
-                return "D";
-            }
-            else
-            {
-                return "F";
-            }
-        }
-
-        // Método para cambiar la calificación mínima
-        public void SetCalificacionMinima(double nuevaMinima)
-        {
-            if (nuevaMinima >= 0 && nuevaMinima <= 100)
-            {
-                calificacionMinima = nuevaMinima;
-            }
+            if (calif >= 90) return "A";
+            if (calif >= 80) return "B";
+            if (calif >= 70) return "C";
+            if (calif >= 60) return "D";
+            return "F";
         }
     }
 }
